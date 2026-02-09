@@ -1,0 +1,51 @@
+version: '3.8'
+
+services:
+  # MySQL 8.0 數據庫服務
+  mysql:
+    image: mysql:8.0
+    container_name: ncu_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root  # 修改為您的密碼
+      MYSQL_DATABASE: ncu_onepass
+      MYSQL_USER: ncu_user
+      MYSQL_PASSWORD: ncu_password
+      TZ: Asia/Taipei
+    ports:
+      - "33066:3306"  # 外部端口改為 33066，避免本地 MySQL 衝突
+    volumes:
+      # 持久化數據卷
+      - mysql_data:/var/lib/mysql
+      # 初始化腳本
+      - ./database.sql:/docker-entrypoint-initdb.d/database.sql
+    networks:
+      - ncu_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+      interval: 10s
+    command: --default-authentication-plugin=mysql_native_password
+  
+  # PhpMyAdmin (數據庫管理界面) - 可選
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: ncu_phpmyadmin
+    environment:
+      PMA_HOST: mysql
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8080:80"
+    depends_on:
+      - mysql
+    networks:
+      - ncu_network
+
+volumes:
+  mysql_data:
+    driver: local
+
+networks:
+  ncu_network:
+    driver: bridge

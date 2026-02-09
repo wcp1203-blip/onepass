@@ -1,0 +1,8 @@
+### 步驟：用授權碼 (Code) 換取 Access Token (Token)
+POST http://localhost:9000/oauth2/token
+Authorization: Basic course-helper secret
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=authorization_code&
+redirect_uri=https://oauth.pstmn.io/v1/callback&
+code=u00y7zfdjgUyn6grAtJlx1OEzsRB8EuHI-Q-3M14smwsiTEsAcRFWtzPLiTJAnWyeOiZdUNHpKMIc9x4VztIzYHe00Mj4pLENlUMqZ4sJifLioMc7sfejpXaGLfPVqOZ

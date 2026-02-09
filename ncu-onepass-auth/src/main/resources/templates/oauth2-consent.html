@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-TW" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>授權許可 - OnePass</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .consent-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .user-info {
+            background-color: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 25px;
+            border-left: 4px solid #667eea;
+        }
+
+        .user-info-label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .username {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .scope-section {
+            margin-bottom: 25px;
+        }
+
+        .scope-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .scope-item {
+            background-color: #f9f9f9;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            border-left: 4px solid #ddd;
+            display: flex;
+            align-items: center;
+        }
+
+        .scope-item.checked {
+            background-color: #e8f5e9;
+            border-left-color: #4caf50;
+        }
+
+        .scope-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 12px;
+            font-size: 12px;
+            color: white;
+        }
+
+        .scope-item.checked .scope-icon {
+            background-color: #4caf50;
+        }
+
+        .scope-text {
+            flex: 1;
+        }
+
+        .scope-name {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .scope-desc {
+            font-size: 12px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .cancel-btn {
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        .cancel-btn:hover {
+            background-color: #d0d0d0;
+        }
+
+        .approve-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .approve-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .warning {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px 15px;
+            border-radius: 3px;
+            font-size: 13px;
+            color: #856404;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="consent-container">
+        <div class="header">
+            <div class="logo">🔐 授權許可</div>
+            <div class="title" th:text="${clientName}">應用程式</div>
+            <div class="subtitle">要求存取您的帳號資訊</div>
+        </div>
+
+        <div class="user-info">
+            <div class="user-info-label">目前登入使用者</div>
+            <div class="username" th:text="${principalName}">使用者名稱</div>
+        </div>
+
+        <div class="scope-section">
+            <div class="scope-title">⚙️ 請求的權限</div>
+            
+            <th:block th:each="scope : ${scopes}">
+                <div class="scope-item checked">
+                    <div class="scope-icon">✓</div>
+                    <div class="scope-text">
+                        <div class="scope-name" th:text="${scope}">權限名稱</div>
+                        <div class="scope-desc" th:switch="${scope}">
+                            <th:block th:case="'schedule.read'">讀取您的課程表資訊</th:block>
+                            <th:block th:case="'profile'">讀取您的基本個人資訊</th:block>
+                            <th:block th:case="'openid'">登入身份驗證</th:block>
+                            <th:block th:case="*">[[${scope}]]</th:block>
+                        </div>
+                    </div>
+                </div>
+            </th:block>
+        </div>
+
+        <form th:action="@{/oauth2/authorize}" method="post">
+            <input type="hidden" name="client_id" th:value="${clientId}">
+            <input type="hidden" name="state" th:value="${state}">
+            <input type="hidden" name="scope" th:value="${scope}">
+            <input type="hidden" name="response_type" th:value="${responseType}">
+            <input type="hidden" name="redirect_uri" th:value="${redirectUri}">
+
+            <div class="button-group">
+                <form th:action="@{/oauth2/authorize?client_id={clientId}(clientId=${clientId})}" method="get">
+                    <button type="submit" class="cancel-btn">取消</button>
+                </form>
+                <button type="submit" name="user_oauth_approval" value="true" class="approve-btn">同意授權</button>
+            </div>
+        </form>
+
+        <div class="warning">
+            💡 <strong>提示：</strong> 您將授權此應用程式存取上述權限。若不同意，您可以點選「取消」按鈕。
+        </div>
+    </div>
+</body>
+</html>
